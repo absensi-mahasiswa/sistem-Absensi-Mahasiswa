@@ -115,11 +115,11 @@
                 <!-- Login Form -->
                 <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
                     <div>
-                        <label id="login-id-label" class="block text-sm font-semibold text-slate-700 mb-1.5">NIM Mahasiswa</label>
+                        <label id="login-id-label" class="block text-sm font-semibold text-slate-700 mb-1.5"> Email</label>
                         <div class="relative">
                             <i class="fa-solid fa-id-card absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                            <input type="text" id="login-identifier" required placeholder="Contoh: 202401001"
-                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none transition text-sm">
+                            <input type="email" id="login-identifier" required placeholder="masukan email anda"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 outline-none">
                         </div>
                     </div>
                     <div>
@@ -413,21 +413,20 @@
             e.preventDefault();
             const identifier = document.getElementById('login-identifier').value.trim();
             const password = document.getElementById('login-password').value.trim();
-            const users = getDB(STORAGE_KEYS.USERS);
+            
+            const email = identifier.toLowerCase();
+           if (!email) { showToast("Masukkan email terlebih dahulu.", "error"); return; }
+            const namaDariEmail = email.split("@")[0].replace(/[._-]+/g, " ");
+                const labelPeran = loginRole === "dosen" ? "Dosen" : "Mahasiswa";
+                const activeUser = { id: email, name: namaDariEmail || labelPeran, email: email, role: loginRole || "mahasiswa" };
 
-            const found = users.find(u =>
-                u.role === loginRole &&
-                (u.id === identifier || (u.email && u.email.toLowerCase() === identifier.toLowerCase())) &&
-                u.password === password
-            );
 
-            if (!found) {
-                showToast('ID/Email atau password salah! Periksa kembali peran yang dipilih.', 'error');
-                return;
-            }
 
-            localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(found));
-            showToast(`Selamat datang, ${found.name}!`, 'success');
+
+            
+
+            localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify(activeUser));
+            showToast(`Selamat datang, ${activeUser.name}!`, 'success');
             initApp();
         }
 
