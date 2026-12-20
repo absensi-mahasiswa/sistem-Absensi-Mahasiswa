@@ -137,7 +137,7 @@
         <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
 
         <!-- Sidebar Navigation -->
-        <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-navy-900 text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 no-print">
+        <aside id="sidebar" style="height:100vh;height:100dvh" class="fixed lg:sticky top-0 left-0 z-40 overflow-y-auto w-64 bg-navy-900 text-white flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shrink-0 no-print">
             <div>
                 <!-- Brand Logo -->
                 <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800">
@@ -210,11 +210,11 @@
         // 1. INITIAL DATA & LOCALSTORAGE PERSISTENCE
         // ============================================================
         const STORAGE_KEYS = {
-            USERS: 'unj_absensi_users_v2',
-            COURSES: 'unj_absensi_courses_v2',
-            SESSIONS: 'unj_absensi_sessions_v2',
-            RECORDS: 'unj_absensi_records_v2',
-            AUTH: 'unj_absensi_auth_v2'
+            USERS: 'unj_absensi_users_v3',
+            COURSES: 'unj_absensi_courses_v3',
+            SESSIONS: 'unj_absensi_sessions_v3',
+            RECORDS: 'unj_absensi_records_v3',
+            AUTH: 'unj_absensi_auth_v3'
         };
 
         function initSeedData() {
@@ -231,7 +231,19 @@
                 setDB(STORAGE_KEYS.COURSES, courses);
             }
 
-            if (!localStorage.getItem(STORAGE_KEYS.SESSIONS)) setDB(STORAGE_KEYS.SESSIONS, []);
+            if (!localStorage.getItem(STORAGE_KEYS.SESSIONS)) {
+                // Pertemuan contoh (tanpa akun/nama orang), tanggal dihitung dari hari ini
+                const dayStr = (offset) => {
+                    const d = new Date();
+                    d.setDate(d.getDate() + offset);
+                    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                };
+                setDB(STORAGE_KEYS.SESSIONS, [
+                    { id: 'SES001', courseId: 'MK001', courseName: 'Pemrograman Web Lanjut', dosenName: 'Dosen Pengampu', date: dayStr(-6), time: '08:00 - 10:30', room: 'Lab Komputer 1', topic: 'Arsitektur REST API & Fetch', status: 'closed' },
+                    { id: 'SES002', courseId: 'MK002', courseName: 'Basis Data Terdistribusi', dosenName: 'Dosen Pengampu', date: dayStr(-4), time: '10:30 - 13:00', room: 'Ruang R.302', topic: 'Replikasi & Sharding Data', status: 'closed' },
+                    { id: 'SES003', courseId: 'MK003', courseName: 'Rekayasa Perangkat Lunak', dosenName: 'Dosen Pengampu', date: dayStr(0), time: '13:30 - 16:00', room: 'Ruang R.205', topic: 'Pengujian Sistem & Quality Assurance', status: 'open' }
+                ]);
+            }
             if (!localStorage.getItem(STORAGE_KEYS.RECORDS)) setDB(STORAGE_KEYS.RECORDS, []);
         }
 
